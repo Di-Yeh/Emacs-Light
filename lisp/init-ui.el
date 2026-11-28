@@ -1,7 +1,6 @@
 ﻿;;; init-ui.el--- Custom UI configuration 
 ;;; -*- lexical-binding: t -*-
 ;;; Commentary:
-;; 这里可以简单描述下你的配置用途
 ;;; Code:
 
 ;; 安装主题包
