@@ -18,9 +18,9 @@
 
 (require 'highlight-tail)
 (setq highlight-tail-colors '(
-                              ("red" . 0)
-                              ("orange" . 44)
-							  ("yellow" . 84)))
+                              ("blue" . 0)
+                              ("darkgreen" . 66)
+							  ("purple" . 88)))
 
 (setq highlight-tail-steps 7
       highlight-tail-timer 0.2)
