@@ -16,9 +16,19 @@
 
 (require 'init-keymap)
 
+(require 'highlight-tail)
+(setq highlight-tail-colors '(
+                              ("red" . 0)
+                              ("orange" . 44)
+							  ("yellow" . 84)))
+
+(setq highlight-tail-steps 7
+      highlight-tail-timer 0.2)
+
+(highlight-tail-mode 1)
+
 (require 'rainbow-identifiers)
 (add-hook 'prog-mode-hook 'rainbow-identifiers-mode)
-
 
 (defun my/setup-emoji-font ()
   "为 emoji 设置专用字体，仅补充显示，不影响主字体。"
