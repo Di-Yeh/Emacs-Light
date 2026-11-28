@@ -19,6 +19,18 @@
 (use-package solarized-theme
   :straight t)
 
+(use-package base16-theme
+  :straight t
+  :defer t)
+
+(with-eval-after-load 'base16-theme
+  ;; 修正左側行號（display-line-numbers-mode 或 linum-mode）
+  (set-face-attribute 'line-number nil :height 1.0)
+  (set-face-attribute 'line-number-current-line nil :height 1.0)
+
+  (with-eval-after-load 'corfu
+    (set-face-attribute 'corfu-default nil :height 1.0)))
+
 (setq modus-themes-mode-line 'nil)
 
 (use-package spacemacs-theme
@@ -340,6 +352,27 @@
 (setq-default mode-line-format '("%e" (:eval (spaceline-ml-main))))
 
 ;;; ----------------------------------------------
+;;; 解決 base16 主題問題
+;;; ----------------------------------------------
+(defun my/fix-base16-faces ()
+  (set-face-attribute 'line-number nil :height 'unspecified :inherit 'default)
+  (set-face-attribute 'line-number-current-line nil :height 'unspecified :inherit 'default)
+  ;; base16 很多元件繼承 fixed-pitch，若它被寫死高度也會導致無法縮放
+  (set-face-attribute 'fixed-pitch nil :height 'unspecified))
+
+(defun my/corfu-sync-text-scale (&rest _)
+  "讓 Corfu 彈出視窗同步目前 buffer 的 text-scale 縮放比例。"
+  (let ((scale (if (bound-and-true-p text-scale-mode)
+                   (expt text-scale-mode-step text-scale-mode-amount)
+                 1.0)))
+    (set-face-attribute 'corfu-default nil :height scale)))
+
+;; 在 Corfu 載入後套用設定並掛載函數
+(with-eval-after-load 'corfu
+  (set-face-attribute 'corfu-default nil :height 'unspecified)
+  (advice-add 'corfu--popup-show :before #'my/corfu-sync-text-scale))
+
+;;; ----------------------------------------------
 ;;; 🌗 交互式主题切换函数，支持 Catppuccin 与其它主题
 ;;; ----------------------------------------------
 (defun my/switch-theme ()
@@ -368,6 +401,7 @@
           (message "已切换至 %s" choice))
       ;; 其它普通主题
       (load-theme (intern choice) t)
+	  (my/fix-base16-faces)
       (message "已切换至 %s" choice))
 
     ;; ✅ 每次切换主题后自动刷新 mode-line
@@ -381,6 +415,8 @@
 (global-set-key (kbd "C-t") 'my/switch-theme)
 
 ;; modus-vivendi
-(load-theme 'spacemacs-dark t)
+(load-theme 'base16-apathy t)
+
+(my/fix-base16-faces)
 
 (provide 'init-ui)
