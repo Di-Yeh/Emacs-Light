@@ -392,7 +392,7 @@ One tick every 3 seconds.")
 ;;; Code:
 
 (eval-when-compile
-  (require 'cl))
+  (require 'cl-lib))
 
 (if (featurep 'xemacs)
     (progn

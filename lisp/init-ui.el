@@ -4,21 +4,6 @@
 ;;; Code:
 
 ;; 安装主题包
-(use-package catppuccin-theme
-  :ensure t)
-
-(use-package modus-themes
-  :ensure t)
-
-(use-package badwolf-theme
-  :ensure t)
-
-(use-package ahungry-theme
-  :ensure t)
-
-(use-package solarized-theme
-  :straight t)
-
 (use-package base16-theme
   :straight t
   :defer t)
@@ -36,9 +21,6 @@
 (use-package spacemacs-theme
   :straight t
   :defer t)
-
-;; 默认加载 Catppuccin 的 Mocha 主题（Catppuccin 的主题依赖于变量 catppuccin-flavor）
-(setq catppuccin-flavor 'mocha)
 
 ;;; -*- lexical-binding: t -*-
 ;;; ----------------------------------------------
@@ -321,9 +303,9 @@
 					  0)))
 	  (format "%d%%%%" percent)))
 
-;; -------------------------------
-;; 安装 spaceline 布局，并指定 face
-;; -------------------------------
+  ;; -------------------------------
+  ;; 安装 spaceline 布局，并指定 face
+  ;; -------------------------------
   (spaceline-install
 	'main
 	;; 左侧 segments 列表
@@ -373,36 +355,20 @@
   (advice-add 'corfu--popup-show :before #'my/corfu-sync-text-scale))
 
 ;;; ----------------------------------------------
-;;; 🌗 交互式主题切换函数，支持 Catppuccin 与其它主题
+;;; 🌗 交互式主题切换函数
 ;;; ----------------------------------------------
 (defun my/switch-theme ()
-  "交互式切换主题，支持 Catppuccin 多种风格和普通已安装主题。"
+  "交互式切换主题"
   (interactive)
-  (let* ((catppuccin-options '("Catppuccin (Frappe)"
-                               "Catppuccin (Mocha)"
-                               "Catppuccin (Macchiato)"
-                               "Catppuccin (Latte)"))
-         (other-themes (remove "catppuccin"
-                               (mapcar #'symbol-name (custom-available-themes))))
-         (theme-list (append catppuccin-options other-themes))
+  (let* ((other-themes (mapcar #'symbol-name (custom-available-themes)))
+         (theme-list other-themes)
          (choice (completing-read "选择主题: " theme-list nil t)))
     ;; 先关闭所有已启用主题
     (mapc #'disable-theme custom-enabled-themes)
-
-    ;; 判断是否为 Catppuccin 风格
-    (if (member choice catppuccin-options)
-        (progn
-          (cond
-           ((string-match-p "Frappe" choice) (setq catppuccin-flavor 'frappe))
-           ((string-match-p "Macchiato" choice) (setq catppuccin-flavor 'macchiato))
-           ((string-match-p "Latte" choice) (setq catppuccin-flavor 'latte))
-           (t (setq catppuccin-flavor 'mocha)))
-          (load-theme 'catppuccin t)
-          (message "已切换至 %s" choice))
-      ;; 其它普通主题
-      (load-theme (intern choice) t)
-	  (my/fix-base16-faces)
-      (message "已切换至 %s" choice))
+	
+    (load-theme (intern choice) t)
+	(my/fix-base16-faces)
+    (message "已切换至 %s" choice)
 
     ;; ✅ 每次切换主题后自动刷新 mode-line
     (my/fix-mode-line-faces)
