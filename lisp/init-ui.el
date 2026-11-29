@@ -415,7 +415,7 @@
 (global-set-key (kbd "C-t") 'my/switch-theme)
 
 ;; modus-vivendi
-(load-theme 'base16-apathy t)
+(load-theme 'base16-darkviolet t)
 
 (my/fix-base16-faces)
 

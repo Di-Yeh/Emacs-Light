@@ -237,6 +237,9 @@
 
 (global-set-key (kbd "C-<return>") 'electric-newline-and-maybe-indent)
 
+;; sly
+(global-set-key (kbd "C-c M-s") 'sly)
+
 ;; neotree
 (global-set-key (kbd "C-c n") 'neotree-toggle)
 
