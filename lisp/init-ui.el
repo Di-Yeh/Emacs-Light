@@ -383,7 +383,7 @@
 ;; 推薦主題
 ;; base16-darkviolet base16-pico base16-blueforest base16-atlas base16-apathy
 ;; base16-uwunicorn base16-greenscreen base16-miami base16-blueish base16-ascendancy
-(load-theme 'base16-pico t)
+(load-theme 'base16-darkviolet t)
 
 (my/fix-base16-faces)
 

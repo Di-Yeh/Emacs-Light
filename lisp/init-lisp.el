@@ -20,7 +20,7 @@
 (use-package sly-macrostep :after sly)
 
 (defun my/common-lisp-pair-behavior ()
-  "在 SLY / Common Lisp 下也让光标留在括号内。"
+  "在 SLY / Common Lisp 下也让光标留在括号内"
   (setq-local electric-pair-inhibit-predicate
               (lambda (char)
                 ;; 保留默认判断，但不要因为是 Lisp 就放到括号外
@@ -61,38 +61,75 @@
                   (funcall orig-fun start end collection predicate)))))
 
 ;; 在 Minibuffer 補全時，按 C-M-& 在 Minibuffer 正上方顯示幫助文檔，並將光標移過去
+(defvar my/minibuffer-doc-win nil
+  "記錄目前用來顯示 Minibuffer 說明文件的視窗")
+
+(defun my/sly-capture-doc-buffer (symbol-name)
+  "透過 `sly-eval` 查詢 SYMBOL-NAME 的說明，寫入專屬緩衝區並回傳"
+  (let ((src-win (minibuffer-selected-window)))
+    (when (and (window-live-p src-win)
+               (fboundp 'sly-connected-p)
+               (sly-connected-p))
+      (let* ((pkg (with-current-buffer (window-buffer src-win)
+                    (when (fboundp 'sly-current-package)
+                      (sly-current-package))))
+             (desc (with-current-buffer (window-buffer src-win)
+                     (sly-eval
+                      `(slynk:describe-symbol ,symbol-name))))
+             (out-buf (get-buffer-create "*My-Minibuffer-Doc*")))
+        (when (and desc (not (string-empty-p (string-trim (format "%s" desc)))))
+          (with-current-buffer out-buf
+            (let ((inhibit-read-only t))
+              (erase-buffer)
+              (when pkg
+                (insert (format "Package: %s\nSymbol: %s\n\n" pkg symbol-name)))
+              (insert (if (stringp desc) desc (format "%s" desc)))
+              (goto-char (point-min))
+              (special-mode)))
+          out-buf)))))
+
 (with-eval-after-load 'vertico
   (defvar my/minibuffer-doc-win nil)
 
   (defun my/minibuffer-show-doc-and-focus ()
-    "在 Minibuffer 正上方顯示當前選中符號的幫助文檔，並移動光標至該視窗。"
-    (interactive)
-    (when (minibufferp)
+	"在 Minibuffer 正上方顯示當前選中符號的幫助文檔，並移動光標至該視窗"
+	(interactive)
+	(when (minibufferp)
       (let* ((cand (substring-no-properties (vertico--candidate)))
-             (doc-buf-fn (plist-get completion-extra-properties :company-doc-buffer))
-             (doc-buf (cond
-                       ;; 1. 優先抓取 SLY / LSP / Cape 提供的文檔緩衝區
-                       (doc-buf-fn (funcall doc-buf-fn cand))
-                       ;; 2. 若是 Emacs Lisp 符號，產生標準 *Help* 文檔
+			 (src-buf (when (window-live-p (minibuffer-selected-window))
+						(window-buffer (minibuffer-selected-window))))
+			 (sly-p (and src-buf
+						 (buffer-live-p src-buf)
+						 (with-current-buffer src-buf
+                           (and (bound-and-true-p sly-mode)
+								(fboundp 'sly-connected-p)
+								(sly-connected-p)))))
+			 (doc-buf-fn (plist-get completion-extra-properties :company-doc-buffer))
+			 (doc-buf (cond
+                       ;; SLY 模式且已連線：直接從 slynk 取得說明文字寫入專屬緩衝區
+                       (sly-p
+						(my/sly-capture-doc-buffer cand))
+                       ;; 其他後端提供的 doc-buffer
+                       (doc-buf-fn
+						(funcall doc-buf-fn cand))
+                       ;; Emacs Lisp 符號
                        ((intern-soft cand)
-                        (save-window-excursion
+						(save-window-excursion
                           (describe-symbol (intern-soft cand))
                           (get-buffer "*Help*"))))))
-        (if (buffer-live-p doc-buf)
-            (progn
-              ;; 如果之前已經開過文檔視窗，先關閉舊的，保證永遠只有一個乾淨的視窗
+		(if (buffer-live-p doc-buf)
+			(progn
               (when (window-live-p my/minibuffer-doc-win)
-                (delete-window my/minibuffer-doc-win))
-              ;; 在 Minibuffer 正上方建立一個橫跨全寬、高度 10 行的文檔視窗並切換光標過去
+				(delete-window my/minibuffer-doc-win))
               (setq my/minibuffer-doc-win
-                    (display-buffer
-                     doc-buf
-                     '((display-buffer-at-bottom)
+					(display-buffer
+					 doc-buf
+					 '((display-buffer-at-bottom)
                        (window-height . 10)
                        (inhibit-same-window . t))))
               (when (window-live-p my/minibuffer-doc-win)
-                (select-window my/minibuffer-doc-win)
-                (goto-char (point-min))))
+				(select-window my/minibuffer-doc-win)
+				(goto-char (point-min))))
           (message "符號 [%s] 沒有可用的幫助文檔" cand)))))
 
   ;; 綁定快捷鍵 C-M-& 到 Vertico (Minibuffer) 內
