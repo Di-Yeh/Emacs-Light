@@ -254,6 +254,12 @@
 ;; 將替換字符函數綁定到 C-c C
 (global-set-key (kbd "C-c C") 'my/change-char)
 
+;; 標記文字
+(global-set-key (kbd "C-c C-M-h r") 'highlight-regexp)
+(global-set-key (kbd "C-c C-M-h l") 'highlight-lines-matching-regexp)
+(global-set-key (kbd "C-c C-M-h .") 'highlight-symbol-at-point)
+(global-set-key (kbd "C-c C-M-h u") 'unhighlight-regexp)
+
 (global-set-key (kbd "C-c e") #'eshell)
 
 (global-set-key (kbd "C-c v") #'vterm)
