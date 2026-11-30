@@ -227,6 +227,7 @@
 (global-set-key (kbd "C-M-/") #'my/select-line-next)
 (global-set-key (kbd "C-M-?") #'my/select-line-previous)
 (global-set-key (kbd "C-@") #'set-mark-command)
+(global-set-key (kbd "C-<return>") 'set-mark-command)
 
 (global-set-key (kbd "C-S-o") 'my/open-insert-line)
 
@@ -235,13 +236,8 @@
 (global-set-key (kbd "M-[") 'my/shrink-window-height)
 (global-set-key (kbd "M-]") 'my/enlarge-window-height)
 
-(global-set-key (kbd "C-<return>") 'electric-newline-and-maybe-indent)
-
 ;; sly
 (global-set-key (kbd "C-c M-s") 'sly)
-
-;; neotree
-(global-set-key (kbd "C-c n") 'neotree-toggle)
 
 ;; 绑定快捷键 C-c h 调用该函数
 (global-set-key (kbd "C-c h") 'my/choose-plugin-and-display-functions)
@@ -257,14 +253,6 @@
 
 ;; 將替換字符函數綁定到 C-c C
 (global-set-key (kbd "C-c C") 'my/change-char)
-
-;; lsp显示错误
-(global-set-key (kbd "C-c l e") 'my/list-lsp-diagnostics)
-
-;; ts-fold
-(global-set-key (kbd "C-c t t") 'ts-fold-toggle)    ;; 切换当前语法节点的折叠状态
-(global-set-key (kbd "C-c t o") 'ts-fold-open-all)    ;; 展开所有折叠节点
-(global-set-key (kbd "C-c t c") 'ts-fold-close-all)   ;; 折叠所有语法节点
 
 (global-set-key (kbd "C-c e") #'eshell)
 
