@@ -30,7 +30,7 @@
   (completion-category-defaults nil)
   (completion-category-overrides '((file (styles . (partial-completion)))))) ; 文件路径可用 partial
 
-;; Consult 替代 Swiper 和 Counsel
+;; Consult
 (use-package consult
   :ensure t
   :bind (("C-s" . consult-line)				; 替代 swiper
@@ -211,13 +211,13 @@
 (use-package corfu
   :straight t
   :init
-  (global-corfu-mode)
+  (global-corfu-mode -1)
   :custom
   (corfu-auto t)              ;; 自动弹出
   (corfu-auto-delay 0)
   (corfu-auto-prefix 1)
   (corfu-preselect 'prompt)
-  (corfu-popupinfo-mode t))   ;; 显示文档 (类似 company-quickhelp)
+  (corfu-popupinfo-mode t))	  ;; 显示文档 (类似 company-quickhelp)
 
 (use-package corfu-popupinfo
   :after corfu
@@ -232,6 +232,28 @@
   (add-to-list 'completion-at-point-functions #'cape-dabbrev)
   (add-to-list 'completion-at-point-functions #'cape-file)
   (add-to-list 'completion-at-point-functions #'cape-keyword))
+
+(defun my/consult-in-region (&rest args)
+  (apply (if vertico-mode
+             #'consult-completion-in-region
+           #'completion--in-region)
+         args))
+
+;; 切換 Corfu 彈窗 <-> 底部 Minibuffer 補全 (C-c c)
+(defun my/toggle-completion-ui ()
+  "在 Corfu 游標懸浮補全與底部全寬 Minibuffer 補全之間切換。"
+  (interactive)
+  (if (bound-and-true-p global-corfu-mode)
+      (progn
+        (global-corfu-mode -1)
+        (setq completion-in-region-function #'my/consult-in-region)
+        (message "補全模式已切換為：【底部 Minibuffer 補全】(按 C-M-i 觸發)"))
+    (progn
+      (global-corfu-mode 1)
+      (message "補全模式已切換為：【Corfu 游標自動彈窗】"))))
+
+;; 綁定快捷鍵 C-c c
+(global-set-key (kbd "C-c c") #'my/toggle-completion-ui)
 
 ;; 安装并配置 rainbow-delimiters 插件
 (use-package rainbow-delimiters

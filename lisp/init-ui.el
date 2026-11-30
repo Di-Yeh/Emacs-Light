@@ -380,8 +380,10 @@
 ;; 全局快捷键：使用 C-t 快速切换主题
 (global-set-key (kbd "C-t") 'my/switch-theme)
 
-;; modus-vivendi
-(load-theme 'base16-darkviolet t)
+;; 推薦主題
+;; base16-darkviolet base16-pico base16-blueforest base16-atlas base16-apathy
+;; base16-uwunicorn base16-greenscreen base16-miami base16-blueish base16-ascendancy
+(load-theme 'base16-pico t)
 
 (my/fix-base16-faces)
 
