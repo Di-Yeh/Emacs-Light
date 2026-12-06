@@ -282,9 +282,9 @@
 			 (word-count (count-words (point-min) (point-max)))
 			 (line-count (count-lines (point-min) (point-max)))
 			 ;; 显示文字
-			 (file-char (propertize "Ⓒ" 'face '(:foreground "#ffcc00")))
-			 (file-word (propertize "Ⓦ" 'face '(:foreground "#66ff66")))
-			 (file-line (propertize "Ⓛ" 'face '(:foreground "#66ccff"))))
+			 (file-char (propertize "ⓒ" 'face '(:foreground "#ffcc00")))
+			 (file-word (propertize "ⓦ" 'face '(:foreground "#66ff66")))
+			 (file-line (propertize "ⓛ" 'face '(:foreground "#66ccff"))))
 		;; 拼接显示内容
 		(format "%s %d %s %d %s %d"
 				file-char char-count
