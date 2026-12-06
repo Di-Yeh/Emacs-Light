@@ -5,8 +5,8 @@
 
 ## 🌠 展示图
 
-![img1](https://github.com/user-attachments/assets/e8c2ff6c-bf4d-4eb7-b4d6-4b9ab0ef0415)
-![img2](https://github.com/user-attachments/assets/92c529ba-9f7c-4346-ac83-c9f2cb7dd28a)
+![img1](https://github.com/user-attachments/assets/e5b2c4c7-ef62-49ba-9245-5f928d1d1e84)
+![img2](https://github.com/user-attachments/assets/a3774ae7-3399-4342-8acc-72696ae0776d)
 
 ---
 
