@@ -72,7 +72,7 @@
 	(setq display-line-numbers-type 'relative) 
 	(global-display-line-numbers-mode t))
 
-;; 设置当前 Frame 透明度：90% 前景 / 70% 非激活时
+;; 设置当前 Frame 透明度
 (set-frame-parameter (selected-frame) 'alpha '(95 . 85))
 
 ;; 默认新建 Frame 也应用
