@@ -311,6 +311,36 @@
 (setq completion-styles '(orderless))
 (setq tab-always-indent 'complete)
 
+;; 啟動連字
+(use-package ligature
+  :ensure t
+  :config
+  (ligature-set-ligatures t
+                          '("==" "===" "!=" "!==" "=~" "!~" "->" "=>" "->>" "=>>"
+                            "<-" "<=" "<==" "<<-" "<<=" ">=" ">>=" ">>>=" "<>"
+                            "&&" "||" "++" "--" "**" "***" "::" ":::" ":="
+                            "//" "///" "/*" "*/" "<!--" "-->" "<~" "~>" "<~>"
+                            "www" "ff" "fi" "fl" "ffi" "ffl")))
+(global-ligature-mode t)
+
+;; 全域啟用 Emacs 內建的 prettify-symbols-mode
+(global-prettify-symbols-mode 1)
+
+;; 游標移到符號上時，自動還原顯示原始文字（方便編輯，強烈建議開啟）
+(setq prettify-symbols-unprettify-at-point 'right-edge)
+
+;; 自訂額外要轉換的符號
+(add-hook 'prog-mode-hook
+          (lambda ()
+            (dolist (pair '(("lambda" . ?λ)
+                            ("fn"     . ?ƒ)   ; 函式關鍵字 (Rust/Clojure 等)
+							("defun"  . ?ƒ)
+                            ("sqrt"   . ?√)   ; 平方根
+                            ("pi"     . ?π)   ; 圓周率
+                            ("alpha"  . ?α)
+                            ("beta"   . ?β)))
+              (push pair prettify-symbols-alist))))
+
 (use-package undo-tree
   :ensure t
   :init
