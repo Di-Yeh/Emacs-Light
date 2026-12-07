@@ -48,7 +48,13 @@
                          (#x2600  . #x26FF)  ; Misc symbols
                          (#x2700  . #x27BF)  ; Dingbats
                          (#x1FA70 . #x1FAFF))) ; Extended emoji
-          (set-fontset-font t (cons (car range) (cdr range)) emoji-font nil 'prepend))))))
+          (set-fontset-font t (cons (car range) (cdr range)) emoji-font nil 'prepend))))
+	(let ((math-font
+           (seq-find (lambda (f) (member f (font-family-list)))
+                     '("Noto Sans Math" "JuliaMono" "STIX Two Math" "Apple Symbols" "Cambria Math"))))
+      (when math-font
+        (set-fontset-font t 'mathematical math-font nil 'prepend)
+        (set-fontset-font t '(#x1d400 . #x1d7ff) math-font nil 'prepend)))))
   
 (add-hook 'after-init-hook #'my/setup-emoji-font)
 
@@ -62,6 +68,13 @@
                    (#x2700  . #x27BF)   ; dingbats
                    (#x1FA70 . #x1FAFF))) ; extended symbols
     (set-fontset-font t (cons (car range) (cdr range)) "Segoe UI Emoji" nil 'prepend)))
+
+(if (daemonp)
+    (add-hook 'after-make-frame-functions
+              (lambda (frame)
+                (with-selected-frame frame
+                  (my/setup-emoji-font))))
+  (add-hook 'after-init-hook #'my/setup-emoji-font))
 
 ;; --------------------------------
 ;; 显示相对行号
