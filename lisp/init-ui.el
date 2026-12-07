@@ -9,7 +9,7 @@
   :defer t)
 
 (with-eval-after-load 'base16-theme
-  ;; 修正左側行號（display-line-numbers-mode 或 linum-mode）
+  ;; 修正左侧行号（display-line-numbers-mode 或 linum-mode）
   (set-face-attribute 'line-number nil :height 1.0)
   (set-face-attribute 'line-number-current-line nil :height 1.0)
 
@@ -21,6 +21,25 @@
 (use-package spacemacs-theme
   :straight t
   :defer t)
+
+;; 全域启用 Emacs 内建的 prettify-symbols-mode
+(global-prettify-symbols-mode 1)
+
+;; 游标移到符号上时，自动还原显示原始文字（方便编辑，强烈建议开启）
+(setq prettify-symbols-unprettify-at-point 'right-edge)
+
+;; 自订额外要转换的符号
+(add-hook 'prog-mode-hook
+          (lambda ()
+            (dolist (pair '(("lambda" . ?λ)
+                            ("fn"     . ?ƒ)   ; 函式关键字 (Rust/Clojure 等)
+							("defun"  . ?ƒ)
+							("defmacro" . ?μ)
+                            ("sqrt"   . ?√)   ; 平方根
+                            ("pi"     . ?π)   ; 圆周率
+                            ("alpha"  . ?α)
+                            ("beta"   . ?β)))
+              (push pair prettify-symbols-alist))))
 
 ;;; -*- lexical-binding: t -*-
 ;;; ----------------------------------------------
@@ -46,11 +65,11 @@
   (diff-hl-flydiff-mode 1))  ;; 实时刷新
 
 ;;; ----------------------------------------------
-;;; 🖌️ 自定义 mode-line & spaceline face，防止被主题覆盖
+;;; 🖌️ 自定义 mode-line & spaceline face，防止被主题复盖
 ;;; ----------------------------------------------
 (defun my/fix-mode-line-faces (&rest _args)
   "清除所有 mode-line / powerline / spaceline face 的 box/overline，
-防止被 modus-themes 覆盖。"
+防止被 modus-themes 复盖。"
   (let ((bg "#1E1E1E")
         (fg-active "#ffffff")
         (fg-inactive "#888888"))
@@ -87,7 +106,7 @@
                             :underline nil
                             :inherit 'mode-line)))))
 
-;; 在每次 load-theme 后延迟执行，确保覆盖所有 theme 动作
+;; 在每次 load-theme 后延迟执行，确保复盖所有 theme 动作
 (advice-add 'load-theme :after
             (lambda (&rest _)
               (run-at-time 0.1 nil #'my/fix-mode-line-faces)))
@@ -334,22 +353,22 @@
 (setq-default mode-line-format '("%e" (:eval (spaceline-ml-main))))
 
 ;;; ----------------------------------------------
-;;; 解決 base16 主題問題
+;;; 解决 base16 主题问题
 ;;; ----------------------------------------------
 (defun my/fix-base16-faces ()
   (set-face-attribute 'line-number nil :height 'unspecified :inherit 'default)
   (set-face-attribute 'line-number-current-line nil :height 'unspecified :inherit 'default)
-  ;; base16 很多元件繼承 fixed-pitch，若它被寫死高度也會導致無法縮放
+  ;; base16 很多元件继承 fixed-pitch，若它被写死高度也会导致无法缩放
   (set-face-attribute 'fixed-pitch nil :height 'unspecified))
 
 (defun my/corfu-sync-text-scale (&rest _)
-  "讓 Corfu 彈出視窗同步目前 buffer 的 text-scale 縮放比例。"
+  "让 Corfu 弹出视窗同步目前 buffer 的 text-scale 缩放比例。"
   (let ((scale (if (bound-and-true-p text-scale-mode)
                    (expt text-scale-mode-step text-scale-mode-amount)
                  1.0)))
     (set-face-attribute 'corfu-default nil :height scale)))
 
-;; 在 Corfu 載入後套用設定並掛載函數
+;; 在 Corfu 载入后套用设定并挂载函数
 (with-eval-after-load 'corfu
   (set-face-attribute 'corfu-default nil :height 'unspecified)
   (advice-add 'corfu--popup-show :before #'my/corfu-sync-text-scale))
@@ -380,7 +399,7 @@
 ;; 全局快捷键：使用 C-t 快速切换主题
 (global-set-key (kbd "C-t") 'my/switch-theme)
 
-;; 推薦主題
+;; 推荐主题
 ;; base16-darkviolet base16-pico base16-blueforest base16-atlas base16-apathy
 ;; base16-uwunicorn base16-greenscreen base16-miami base16-blueish base16-ascendancy
 (load-theme 'base16-darkviolet t)
