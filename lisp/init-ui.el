@@ -45,11 +45,14 @@
   ;; 如果在 sly-mrepl-mode 也要吃到上面的通用符號，可一併呼叫
   (my/setup-common-prettify-symbols)
   (dolist (pair '(("defun"			. ?ƒ)
-                  ("defmacro"		. ?μ)
-				  ("t"        		. ?ť)
+                  ("defmacro"		. ?Ɱ)
                   ("nil"			. ?∅)
+				  ("funcall"		. ?ℱ)
+                  ("apply"        	. ?𝒜)
+                  ("eval"         	. ?ℰ)
+				  ("defparameter"	. ?𝒫)
 				  ("defvar"			. ?𝒱)
-				  ("defparameter"	. ?𝒫)))
+				  ("defconstant"	. ?𝒞)))
     (push pair prettify-symbols-alist)))
 
 (add-hook 'lisp-mode-hook #'my/setup-lisp-prettify-symbols)
@@ -68,8 +71,8 @@
 ;;; ----------------------------------------------
 (require 'powerline)
 (require 'spaceline)
-(require 'spaceline-config)  ;; 必须先载入，提供 spacíeline-install
-(require 'all-the-icons)  ;; 确保 icon 可用
+(require 'spaceline-config)		;; 必须先载入，提供 spacíeline-install
+(require 'all-the-icons)		;; 确保 icon 可用
 (require 'diff-hl)
 
 (use-package diff-hl
@@ -79,11 +82,10 @@
   (diff-hl-flydiff-mode 1))  ;; 实时刷新
 
 ;;; ----------------------------------------------
-;;; 🖌️ 自定义 mode-line & spaceline face，防止被主题复盖
+;;; 自定义 mode-line & spaceline face，防止被主题复盖
 ;;; ----------------------------------------------
 (defun my/fix-mode-line-faces (&rest _args)
-  "清除所有 mode-line / powerline / spaceline face 的 box/overline，
-防止被 modus-themes 复盖。"
+  "清除所有 mode-line / powerline / spaceline face 的 box/overline, 防止被 modus-themes 复盖"
   (let ((bg "#1E1E1E")
         (fg-active "#ffffff")
         (fg-inactive "#888888"))
@@ -158,7 +160,7 @@
   
   ;; ------------------- 文件路径 + 文件名 -------------------
   (spaceline-define-segment my-buffer-id
-	"显示文件图标 + 缩略路径（最后两个目录） + 文件名，例如：.emacs.d/lisp/init-ui.el"
+	"显示文件图标 + 缩略路径 + 文件名"
 	(when (and (buffer-file-name) (fboundp 'all-the-icons-icon-for-buffer))
 	  (let* ((filepath (abbreviate-file-name (buffer-file-name)))
 			 ;; 去掉结尾斜杠并分割路径
@@ -254,14 +256,12 @@
 	   line sep col
 	   "]")))
 
-
-
 ;;; ==============================
 ;;; Diff-hl Segment for Spaceline
 ;;; ==============================
   (spaceline-define-segment my-diff-hl
-	"使用 `diff-hl` 显示 Git 变更统计：+新增 -删除 ~修改，前置 Git 图标。
-若未启用 diff-hl 或无变更时，仅显示 Git 图标。"
+	"使用 `diff-hl` 显示 Git 变更统计：+新增 -删除 ~修改，前置 Git 图标
+	若未启用 diff-hl 或无变更时，仅显示 Git 图标"
 	(when (and (bound-and-true-p diff-hl-mode)
 			   buffer-file-name
 			   (vc-backend buffer-file-name))
@@ -315,15 +315,15 @@
 			 (word-count (count-words (point-min) (point-max)))
 			 (line-count (count-lines (point-min) (point-max)))
 			 ;; 显示文字
-			 (file-char (propertize "ⓒ" 'face '(:foreground "#ffcc00")))
-			 (file-word (propertize "ⓦ" 'face '(:foreground "#66ff66")))
-			 (file-line (propertize "ⓛ" 'face '(:foreground "#66ccff"))))
+			 (file-char (propertize "𝐂" 'face '(:foreground "#ffcc00")))
+			 (file-word (propertize "𝐖" 'face '(:foreground "#66ff66")))
+			 (file-line (propertize "𝐋" 'face '(:foreground "#66ccff"))))
 		;; 拼接显示内容
 		(format "%s %d %s %d %s %d"
 				file-char char-count
 				file-word word-count
 				file-line line-count))))
-  
+
 ;;; ----------------------------------------------
 ;;; 以百分比显示当前在buffer中的位置
 ;;; ----------------------------------------------
@@ -388,7 +388,7 @@
   (advice-add 'corfu--popup-show :before #'my/corfu-sync-text-scale))
 
 ;;; ----------------------------------------------
-;;; 🌗 交互式主题切换函数
+;;; 交互式主题切换函数
 ;;; ----------------------------------------------
 (defun my/switch-theme ()
   "交互式切换主题"
@@ -403,10 +403,10 @@
 	(my/fix-base16-faces)
     (message "已切换至 %s" choice)
 
-    ;; ✅ 每次切换主题后自动刷新 mode-line
+    ;; 每次切换主题后自动刷新 mode-line
     (my/fix-mode-line-faces)
 
-    ;; ✅ 如果使用 powerline 或 spaceline，刷新它
+    ;; 如果使用 powerline 或 spaceline，刷新它
     (when (fboundp 'powerline-reset)
       (powerline-reset))))
 
@@ -416,7 +416,7 @@
 ;; 推荐主题
 ;; base16-darkviolet base16-pico base16-blueforest base16-atlas base16-apathy
 ;; base16-uwunicorn base16-greenscreen base16-miami base16-blueish base16-ascendancy
-(load-theme 'modus-vivendi-tritanopia t)
+(load-theme 'base16-darkviolet t)
 
 (my/fix-base16-faces)
 

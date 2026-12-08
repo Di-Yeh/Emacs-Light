@@ -81,7 +81,7 @@
   (add-hook 'marginalia-mode-hook #'nerd-icons-completion-marginalia-setup))
 
 (use-package ace-window 
-             :bind (("M-o" . 'ace-window)))
+  :bind (("M-o" . 'ace-window)))
 
 (use-package async
   :straight t
@@ -90,22 +90,13 @@
   (dired-async-mode 1)
   (async-bytecomp-package-mode 1)) ; 对插件异步 byte-compile，加快 Emacs 启动
 
-(use-package all-the-icons
-  :ensure t
-  :config
-  ;; 注意：安装完成后，请执行命令 M-x all-the-icons-install-fonts，
-  ;; 这将会自动下载并安装 all-the-icons 所需字体，如 Font Awesome、Material Design Icons 等，
-  ;; 否则图标可能显示为乱码或问号。
-  (unless (file-exists-p (expand-file-name "fonts/all-the-icons.ttf" user-emacs-directory))
-    (message "请运行 M-x all-the-icons-install-fonts 安装 all-the-icons 字体。")))
-
 (use-package marginalia
   :ensure t
   :config
   (marginalia-mode))
 
 (use-package neotree
-	:ensure t)
+  :ensure t)
 
 ;; --------------------------------------------
 ;; 配置 Projectile：项目管理工具，用于快速在项目间跳转、搜索文件、查找符号等
@@ -140,8 +131,7 @@
 
 ;; 自定义 iedit-dwim 函数：
 (defun iedit-dwim (arg)
-  "启动 iedit 模式。
-如果传入前缀参数，则在整个缓冲区中匹配，否则仅匹配当前函数内部的内容。"
+  "启动 iedit 模式如果传入前缀参数，则在整个缓冲区中匹配，否则仅匹配当前函数内部的内容"
   (interactive "P")
   (if arg
       (iedit-mode)
@@ -277,7 +267,7 @@
   (set-face-foreground 'rainbow-delimiters-unmatched-face "#ff0066"))
 
 (use-package vterm
-	:ensure t)
+  :ensure t)
 
 (use-package lv
   :straight t)
@@ -297,7 +287,7 @@
 
   ;; 如果你觉得按键提示太快消失，可手动设置等待时间（单位为秒）
   (setq avy-timeout-seconds 2)
-  (message "🚀 avy 快速跳转已加载"))
+  (message "✔ avy 快速跳转已加载"))
 
 ;; Separedit (這是編輯註釋的神器，強烈建議保留)
 (use-package separedit
@@ -320,7 +310,7 @@
                             "<-" "<=" "<==" "<<-" "<<=" ">=" ">>=" ">>>=" "<>"
                             "&&" "||" "++" "--" "**" "***" "::" ":::" ":="
                             "//" "///" "/*" "*/" "<!--" "-->" "<~" "~>" "<~>"
-                            "www" "ff" "fi" "fl" "ffi" "ffl")))
+                            "www" "ff" "fi" "fl" "ffi" "ffl" "ll" "tt" "st" "ct")))
 (global-ligature-mode t)
 
 (use-package undo-tree
