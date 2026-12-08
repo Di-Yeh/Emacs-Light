@@ -28,18 +28,32 @@
 ;; 游标移到符号上时，自动还原显示原始文字（方便编辑，强烈建议开启）
 (setq prettify-symbols-unprettify-at-point 'right-edge)
 
-;; 自订额外要转换的符号
-(add-hook 'prog-mode-hook
-          (lambda ()
-            (dolist (pair '(("lambda" . ?λ)
-                            ("fn"     . ?ƒ)   ; 函式关键字 (Rust/Clojure 等)
-							("defun"  . ?ƒ)
-							("defmacro" . ?μ)
-                            ("sqrt"   . ?√)   ; 平方根
-                            ("pi"     . ?π)   ; 圆周率
-                            ("alpha"  . ?α)
-                            ("beta"   . ?β)))
-              (push pair prettify-symbols-alist))))
+;; 所有程式語言通用的符號
+(defun my/setup-common-prettify-symbols ()
+  (dolist (pair '(("lambda" . ?λ)
+                  ("fn"     . ?ƒ)   ; Rust / Clojure 等
+                  ("sqrt"   . ?√)   ; 平方根
+                  ("pi"     . ?π)   ; 圓周率
+                  ("alpha"  . ?α)
+                  ("beta"   . ?β)))
+    (push pair prettify-symbols-alist)))
+
+(add-hook 'prog-mode-hook #'my/setup-common-prettify-symbols)
+
+;; 專屬於 Common Lisp 的符號
+(defun my/setup-lisp-prettify-symbols ()
+  ;; 如果在 sly-mrepl-mode 也要吃到上面的通用符號，可一併呼叫
+  (my/setup-common-prettify-symbols)
+  (dolist (pair '(("defun"			. ?ƒ)
+                  ("defmacro"		. ?μ)
+				  ("t"        		. ?ť)
+                  ("nil"			. ?∅)
+				  ("defvar"			. ?𝒱)
+				  ("defparameter"	. ?𝒫)))
+    (push pair prettify-symbols-alist)))
+
+(add-hook 'lisp-mode-hook #'my/setup-lisp-prettify-symbols)
+(add-hook 'sly-mrepl-mode-hook #'my/setup-lisp-prettify-symbols)
 
 ;;; -*- lexical-binding: t -*-
 ;;; ----------------------------------------------
@@ -402,7 +416,7 @@
 ;; 推荐主题
 ;; base16-darkviolet base16-pico base16-blueforest base16-atlas base16-apathy
 ;; base16-uwunicorn base16-greenscreen base16-miami base16-blueish base16-ascendancy
-(load-theme 'base16-darkviolet t)
+(load-theme 'modus-vivendi-tritanopia t)
 
 (my/fix-base16-faces)
 
