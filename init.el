@@ -16,17 +16,6 @@
 
 (require 'init-keymap)
 
-(require 'highlight-tail)
-(setq highlight-tail-colors '(
-                              ("blue" . 0)
-                              ("darkgreen" . 66)
-							  ("purple" . 88)))
-
-(setq highlight-tail-steps 7
-      highlight-tail-timer 0.2)
-
-(highlight-tail-mode 1)
-
 (require 'rainbow-identifiers)
 (add-hook 'prog-mode-hook 'rainbow-identifiers-mode)
 
@@ -49,7 +38,11 @@
 
       ;; 特殊符号字体 JuliaMono
       (when (find-font (font-spec :name "JuliaMono"))
-        (set-fontset-font t 'unicode "JuliaMono" nil 'append)))))
+		(set-fontset-font t 'unicode
+						  (font-spec :family "JuliaMono"
+									 :weight 'bold
+									 :height 120)
+						  nil 'append)))))
 
 (if (daemonp)
     (add-hook 'after-make-frame-functions #'my/setup-fonts)
