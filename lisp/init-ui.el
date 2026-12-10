@@ -159,26 +159,45 @@
 (advice-add 'diff-hl-update :after #'my/ml-update-diff-hl)
 
 ;;; ----------------------------------------------
-;;; 储存提示状态
+;;; 储存提示状态（预先建立静态字串，重绘时零记忆体分配）
 ;;; ----------------------------------------------
-(defvar my/save-status-show-text nil)
+(defconst my/ml-str-dirty
+  (concat my/ml-icon-save-dirty (propertize " No Save" 'face '(:foreground "#ff6600"))))
+(defconst my/ml-str-saved
+  (concat my/ml-icon-save-clean (propertize " Saved" 'face '(:foreground "#66ff66"))))
+(defconst my/ml-str-clean my/ml-icon-save-clean)
+
+(defvar-local my/save-status-timer nil)
+(defvar-local my/save-status-show-text nil)
 
 (defun my/show-saved-status-text ()
-  (setq my/save-status-show-text t)
-  (run-at-time "3 sec" nil
-               (lambda ()
-                 (setq my/save-status-show-text nil)
-                 (force-mode-line-update))))
+  (when (buffer-file-name)
+    (when (timerp my/save-status-timer)
+      (cancel-timer my/save-status-timer))
+    (setq my/save-status-show-text t)
+    (let ((buf (current-buffer)))
+      (setq my/save-status-timer
+            (run-at-time 3 nil
+                         (lambda ()
+                           (when (buffer-live-p buf)
+                             (with-current-buffer buf
+                               (setq my/save-status-show-text nil
+                                     my/save-status-timer nil))
+                             (force-mode-line-update))))))))
 
-(add-hook 'find-file-hook (lambda () (add-hook 'after-save-hook #'my/show-saved-status-text nil t)))
+(add-hook 'after-save-hook #'my/show-saved-status-text)
 
 (defun my/ml-save-status ()
-  (if (buffer-modified-p)
-      (concat my/ml-icon-save-dirty (propertize " No Save" 'face '(:foreground "#ff6600")))
-    (concat my/ml-icon-save-clean
-            (if my/save-status-show-text
-                (propertize " Saved" 'face '(:foreground "#66ff66"))
-              ""))))
+  (cond ((buffer-modified-p) my/ml-str-dirty)
+        (my/save-status-show-text my/ml-str-saved)
+        (t my/ml-str-clean)))
+
+;;; ----------------------------------------------
+;;; 时间快取（交由 display-time 每分钟更新一次，不在捲动时重算）
+;;; ----------------------------------------------
+(setq display-time-default-load-average nil)
+(setq display-time-format "%H:%M")
+(display-time-mode 1)
 
 ;;; ----------------------------------------------
 ;;; 组合原生 mode-line-format
@@ -192,14 +211,12 @@
                 "  " (:eval (my/ml-save-status))
                 "  " mode-name
                 "  [" (:propertize "%l:%c" face (:background "#ff0000" :foreground "black")) "]"
-                "  " (:eval (format "%d%%%%" (floor (* 100 (/ (float (point)) (max 1 (point-max)))))))
+                "  %p"
                 "  " (:eval my/ml-cached-file-stats)
-                "  " (:eval (concat my/ml-icon-clock " " (format-time-string "%H:%M")))
+                "  " (:eval my/ml-icon-clock) " " display-time-string
                 "  " (:eval my/ml-cached-diff-hl)))
 
 (add-hook 'after-save-hook #'my/ml-update-buffer-id)
-(setq display-time-default-load-average nil)
-(display-time-mode 1)
 
 ;;; ----------------------------------------------
 ;;; 解决 base16 主题问题

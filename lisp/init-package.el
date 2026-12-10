@@ -98,6 +98,15 @@
 (use-package neotree
   :ensure t)
 
+;; 確保在所有套件都載入完成後，由 gcmh 最後接管垃圾回收
+(use-package gcmh
+  :ensure t
+  :hook (emacs-startup . gcmh-mode)
+  :init
+  (setq gcmh-idle-delay 'auto
+        gcmh-low-cons-threshold (* 16 1024 1024)    ; 閒置待機時的閾值設為 16MB
+        gcmh-high-cons-threshold (* 256 1024 1024))) ; 操作期間的保護上限設為 256MB
+
 ;; --------------------------------------------
 ;; 配置 Projectile：项目管理工具，用于快速在项目间跳转、搜索文件、查找符号等
 ;; --------------------------------------------
