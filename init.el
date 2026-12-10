@@ -5,6 +5,9 @@
 
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 
+;; 啟動期間暫時設為 256MB 加速開啟
+(setq gc-cons-threshold (* 256 1024 1024))
+
 (require 'init-start)
 (require 'init-const)
 (require 'init-elpa)
